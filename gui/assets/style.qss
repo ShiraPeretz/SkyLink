@@ -1,0 +1,64 @@
+/* כל המסכים */
+QWidget {
+    background-color: #f7f9fc;   /* רקע עדין יותר */
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    color: #2c3e50;
+}
+
+/* כותרות */
+QLabel {
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+/* טבלאות */
+QTableWidget {
+    border: 1px solid #ccc;
+    gridline-color: #ddd;
+    background-color: #ffffff;
+    alternate-background-color: #f0f8ff;
+    selection-background-color: #1976d2;
+    selection-color: white;
+}
+
+/* כל הכפתורים כברירת מחדל */
+QPushButton {
+    background-color: #1976d2;
+    color: white;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* כפתור במעבר עכבר */
+QPushButton:hover {
+    background-color: #1565c0;
+}
+
+/* כפתור Logout */
+QPushButton#logoutButton {
+    background-color: #87cefa;  /* תכלת בהיר */
+    color: #2c3e50;
+    font-weight: bold;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+}
+QPushButton#logoutButton:hover {
+    background-color: #5dade2;
+}
+
+/* כפתור שינוי שפה */
+QPushButton#langButton {
+    background-color: #eeeeee;
+    color: #333;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    font-size: 11px;
+    padding: 4px 8px;
+}
+QPushButton#langButton:hover {
+    background-color: #dddddd;
+}

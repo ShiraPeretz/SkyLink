@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy
+alembic
+passlib[bcrypt]
+pydantic
+requests
+python-dotenv
+PySide6
+pyobjc
+pyodbc
+requests
+werkzeug

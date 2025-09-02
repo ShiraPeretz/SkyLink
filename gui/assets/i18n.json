@@ -1,0 +1,24 @@
+{
+  "en": {
+    "dashboard_title": "Dashboard",
+    "welcome": "Welcome to SkyLink",
+    "flights": "Flights",
+    "stats": "Statistics",
+    "ai": "AI Advisor",
+    "chart": "Charts",
+    "bookings": "My Bookings",
+    "logout": "Logout",
+    "change_lang": "עברית"
+  },
+  "he": {
+    "dashboard_title": "דשבורד",
+    "welcome": "ברוכה הבאה ל-SkyLink",
+    "flights": "טיסות",
+    "stats": "סטטיסטיקות",
+    "ai": "יועץ AI",
+    "chart": "תרשימים",
+    "bookings": "ההזמנות שלי",
+    "logout": "התנתקות",
+    "change_lang": "English"
+  }
+}
