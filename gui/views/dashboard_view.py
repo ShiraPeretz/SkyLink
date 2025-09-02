@@ -92,7 +92,8 @@ class DashboardView(QWidget):
         self.ai_view.show()
 
     def show_chart(self):
-        self.chart_view = StatsChartView()
+        # 👇 כאן התיקון – שולחים את ה־app_controller
+        self.chart_view = StatsChartView(self.app_controller)
         self.chart_view.show()
 
     def show_users(self):

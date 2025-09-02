@@ -1,67 +1,65 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QTableWidget, QTableWidgetItem
-from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QMessageBox
+from PySide6.QtCharts import QChart, QChartView, QBarSeries, QBarSet, QBarCategoryAxis
 from PySide6.QtGui import QFont
-import requests
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-import matplotlib.pyplot as plt
-
-API_URL = "http://127.0.0.1:8000"
+from PySide6.QtCore import Qt
 
 
 class StatsView(QWidget):
     def __init__(self, controller):
         super().__init__()
         self.controller = controller
+        self.setWindowTitle("Flights Statistics")
+        self.resize(700, 500)
 
         layout = QVBoxLayout()
 
-        # Table for stats
-        self.table = QTableWidget()
-        layout.addWidget(self.table)
+        title = QLabel("📊 System Statistics")
+        title.setFont(QFont("Arial", 16, QFont.Bold))
+        title.setAlignment(Qt.AlignCenter)
+        layout.addWidget(title)
 
-        # Pie chart for bookings by status
-        self.canvas_status = FigureCanvas(plt.figure())
-        layout.addWidget(self.canvas_status)
-
-        # Bar chart for flights per destination
-        self.canvas_dest = FigureCanvas(plt.figure())
-        layout.addWidget(self.canvas_dest)
+        self.chart_view = QChartView()
+        layout.addWidget(self.chart_view)
 
         self.setLayout(layout)
-        self.refresh_stats()
 
-    def refresh_stats(self):
-        resp = requests.get(f"{API_URL}/queries/manager/stats")
-        if resp.status_code != 200:
-            return
+        self._load_stats()
 
-        stats = resp.json()
+    def _load_stats(self):
+        try:
+            resp = self.controller._authorized_get("/queries/manager/stats")
+            if resp.status_code == 200:
+                data = resp.json()
 
-        # Fill table
-        self.table.setRowCount(2)
-        self.table.setColumnCount(2)
-        self.table.setHorizontalHeaderLabels(["Metric", "Value"])
-        self.table.setItem(0, 0, QTableWidgetItem("Bookings"))
-        self.table.setItem(0, 1, QTableWidgetItem(str(stats["bookings_count"])))
-        self.table.setItem(1, 0, QTableWidgetItem("Users"))
-        self.table.setItem(1, 1, QTableWidgetItem(str(stats["users_count"])))
+                # בניית סט נתונים
+                stats = {
+                    "Flights": data.get("flights_count", 0),
+                    "Bookings": data.get("bookings_count", 0),
+                    "Users": data.get("users_count", 0),
+                }
 
-        # Pie chart for bookings by status
-        self.canvas_status.figure.clear()
-        ax1 = self.canvas_status.figure.add_subplot(111)
-        labels = list(stats["bookings_by_status"].keys())
-        values = list(stats["bookings_by_status"].values())
-        if values:
-            ax1.pie(values, labels=labels, autopct="%1.1f%%")
-        ax1.set_title("Bookings by Status")
-        self.canvas_status.draw()
+                bar_set = QBarSet("Count")
+                categories = []
 
-        # Bar chart for flights per destination
-        self.canvas_dest.figure.clear()
-        ax2 = self.canvas_dest.figure.add_subplot(111)
-        dests = list(stats["flights_per_dest"].keys())
-        counts = list(stats["flights_per_dest"].values())
-        if counts:
-            ax2.bar(dests, counts)
-        ax2.set_title("Flights per Destination")
-        self.canvas_dest.draw()
+                for key, value in stats.items():
+                    bar_set.append(value)
+                    categories.append(key)
+
+                series = QBarSeries()
+                series.append(bar_set)
+
+                chart = QChart()
+                chart.addSeries(series)
+                chart.setTitle("System Statistics Overview")
+                chart.setAnimationOptions(QChart.SeriesAnimations)
+
+                axis = QBarCategoryAxis()
+                axis.append(categories)
+                chart.createDefaultAxes()
+                chart.setAxisX(axis, series)
+
+                self.chart_view.setChart(chart)
+            else:
+                QMessageBox.critical(self, "Error", f"Failed to fetch stats: {resp.text}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))

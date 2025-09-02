@@ -28,7 +28,7 @@ amadeus_service = AmadeusService()
 def get_weather(city: str):
     return weather_service.get_weather(city)
 
-# ---- Amadeus Config (קריאה ישירה, לא חובה אם עובדים עם AmadeusService) ----
+# ---- Amadeus Config ----
 AMADEUS_CLIENT_ID = os.getenv("AMADEUS_CLIENT_ID", "<PUT-YOUR-CLIENT-ID>")
 AMADEUS_CLIENT_SECRET = os.getenv("AMADEUS_CLIENT_SECRET", "<PUT-YOUR-CLIENT-SECRET>")
 AMADEUS_AUTH_URL = "https://test.api.amadeus.com/v1/security/oauth2/token"
@@ -49,7 +49,7 @@ def get_amadeus_token():
         raise HTTPException(status_code=500, detail=f"Amadeus Auth failed: {resp.text}")
     return resp.json()["access_token"]
 
-# ---- Flights (דרך קריאה ישירה ל־Amadeus) ----
+# ---- Flights (קריאה ישירה ל־Amadeus) ----
 @router.get("/flights_amadeus")
 def get_flights_amadeus(
     origin: str = Query(..., description="Origin airport code, e.g. TLV"),
@@ -89,7 +89,7 @@ def get_flights_amadeus(
 
     return {"flights": offers}
 
-# ---- Bookings (עובד לפי המשתמש שמחובר) ----
+# ---- Bookings ----
 @router.post("/bookings")
 def create_booking(flight_id: str = None,
                    db: Session = Depends(get_db),
@@ -164,3 +164,52 @@ def get_flights(origin: str, dest: str, date: str, adults: int = 1):
         return {"flights": flights}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Flight search failed: {str(e)}")
+
+# ---- Users (manager only) ----
+@router.get("/users")
+def get_users(db: Session = Depends(get_db),
+              current_user: User = Depends(get_current_user)):
+    if current_user.role != "manager":
+        raise HTTPException(status_code=403, detail="Forbidden: manager role required")
+
+    users = db.query(User).all()
+    return {
+        "users": [
+            {"id": u.id, "username": u.username, "role": u.role}
+            for u in users
+        ]
+    }
+
+@router.delete("/users/{user_id}")
+def delete_user(user_id: int,
+                db: Session = Depends(get_db),
+                current_user: User = Depends(get_current_user)):
+    if current_user.role != "manager":
+        raise HTTPException(status_code=403, detail="Forbidden: manager role required")
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    db.delete(user)
+    db.commit()
+    return {"message": f"User {user.username} deleted successfully", "user_id": user_id}
+
+@router.put("/users/{user_id}/role")
+def update_user_role(user_id: int,
+                     role: str,
+                     db: Session = Depends(get_db),
+                     current_user: User = Depends(get_current_user)):
+    if current_user.role != "manager":
+        raise HTTPException(status_code=403, detail="Forbidden: manager role required")
+
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if role not in ["user", "manager"]:
+        raise HTTPException(status_code=400, detail="Invalid role")
+
+    user.role = role
+    db.commit()
+    return {"message": "Role updated", "user_id": user.id, "new_role": user.role}
